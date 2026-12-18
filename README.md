@@ -310,6 +310,50 @@ Suggested Codex prompts:
 
 ## Verification
 
+### Automated status-filter tests
+
+From the repository root, using the activated virtual environment:
+
+```bash
+python -m pip install -r requirements-dev.txt
+python -m unittest discover -s tests -v
+```
+
+The suite uses Python's built-in `unittest` runner and FastAPI's test client
+with `httpx2`. It covers service filtering, API query validation, mixed and
+homogeneous datasets, empty/missing storage, ordering, repeated parameters,
+and read-only behavior. Tests use temporary JSON files; no running server is
+needed and `data/tasks.json` is untouched.
+
+### Automated q-filter tests
+
+```bash
+python -m unittest discover -s tests -p "test_q_filter.py" -v
+```
+
+`tests/test_q_filter.py` runs the same search contract against the service
+and HTTP API: matches in either field, case-insensitive substrings, phrases,
+literal punctuation, accented text, no matches, status intersections,
+ordering, duplicates, empty/missing storage, validation, and URL decoding.
+Each test uses isolated sample records and temporary JSON storage.
+
+Search uses literal, case-insensitive substring matching in either field and
+combines with the status filter. The suite also verifies omitted-query,
+validation, and storage-safety behavior. Full test discovery runs both suites.
+Run just the status suite with `python -m unittest discover -s tests -p "test_status_filter.py" -v`.
+
+### Automated completion-persistence tests
+
+```bash
+python -m unittest discover -s tests -p "test_task_completion.py" -v
+```
+
+The completion suite checks persisted status and UTC timestamps against fresh
+service reads, follow-up GETs, and a new client session. It also covers unchanged
+fields and neighboring records, repeated completion, status/search results,
+invalid or missing IDs, empty/missing storage, and storage-write errors.
+Tests use temporary JSON files and leave repository task data unchanged.
+
 Use the commands below after you finish the lab, or ask Codex to run them and summarize the results.
 
 Suggested verification prompt:
